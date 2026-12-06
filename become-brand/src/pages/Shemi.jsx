@@ -284,7 +284,7 @@ export default function Shemi() {
             <textarea
               ref={textareaRef}
               className="sh-input"
-              placeholder={isTyping ? 'שמי כותב...' : 'שאל אותי כל שאלה...'}
+              placeholder={messages.length === 0 ? 'שאל אותי כל שאלה...' : ''}
               rows={1}
               value={input}
               onChange={autoResize}
