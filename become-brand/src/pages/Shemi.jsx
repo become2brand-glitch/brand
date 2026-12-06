@@ -15,6 +15,7 @@ const MAX_MSGS = 12;
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root { height:100%; width:100%; max-width:100vw; overflow:hidden; overscroll-behavior:none; background:#0a0a0f; -webkit-text-size-adjust:100%; }
   :root {
     --bg: #0a0a0f; --surface: #13131a; --surface2: #1c1c26;
     --border: rgba(255,255,255,0.07); --accent: #E8357A; --accent2: #ff6fa3;
@@ -31,7 +32,7 @@ const css = `
 @media (max-width:600px) { .shemi-root .sh-welcome-av { width:160px; height:160px; } .shemi-root .sh-welcome h2 { font-size:30px; } }
 @keyframes shRootIn { from{opacity:0} to{opacity:1} }
   .shemi-root { font-family:'Heebo',sans-serif; background:var(--bg); color:var(--text); animation:shRootIn 0.4s ease;
-    height:100dvh; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
+    height:var(--app-h,100dvh); width:100%; max-width:100vw; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
   .sh-header { display:flex; align-items:center; gap:14px; padding:16px 20px;
     border-bottom:1px solid var(--border); background:rgba(10,10,15,0.9);
     backdrop-filter:blur(20px); flex-shrink:0; }
@@ -46,8 +47,8 @@ const css = `
   .sh-badge { margin-right:auto; background:rgba(232,53,122,0.15);
     border:1px solid rgba(232,53,122,0.3); color:#ff9ec0;
     font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; }
-  .sh-messages { flex:1; overflow-y:auto; padding:24px 16px;
-    display:flex; flex-direction:column; gap:16px; scroll-behavior:smooth; }
+  .sh-messages { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:24px 16px;
+    display:flex; flex-direction:column; gap:16px; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
   .sh-messages::-webkit-scrollbar { width:4px; }
   .sh-messages::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
   .sh-msg-row { display:flex; gap:10px; align-items:flex-end; max-width:100%; }
@@ -73,22 +74,23 @@ const css = `
     animation:shBounce 1.4s infinite; }
   .sh-dot:nth-child(2){animation-delay:0.2s;} .sh-dot:nth-child(3){animation-delay:0.4s;}
   @keyframes shBounce { 0%,60%,100%{transform:translateY(0);opacity:0.4} 30%{transform:translateY(-6px);opacity:1} }
-  .sh-suggestions { padding:10px 16px; display:flex; gap:8px; overflow-x:auto;
+  .sh-suggestions { padding:10px 16px; display:flex; gap:8px; overflow-x:auto; overscroll-behavior-x:contain;
     flex-shrink:0; border-top:1px solid var(--border); }
   .sh-suggestions::-webkit-scrollbar { display:none; }
   .sh-chip { white-space:nowrap; background:var(--surface2); border:1px solid var(--border);
     color:var(--text-dim); font-family:'Heebo',sans-serif; font-size:13px; font-weight:500;
     padding:7px 14px; border-radius:20px; cursor:pointer; transition:all 0.2s; }
   .sh-chip:hover { background:rgba(232,53,122,0.15); border-color:rgba(232,53,122,0.4); color:#ff9ec0; }
-  .sh-input-area { padding:12px 16px 16px; border-top:1px solid var(--border);
+  .sh-input-area { padding:12px 16px calc(16px + env(safe-area-inset-bottom)); border-top:1px solid var(--border);
     background:var(--bg); flex-shrink:0; }
   .sh-input-row { display:flex; gap:10px; align-items:flex-end; background:var(--surface);
     border:1px solid var(--border); border-radius:16px; padding:8px 10px 8px 14px;
     transition:border-color 0.2s; }
   .sh-input-row:focus-within { border-color:rgba(232,53,122,0.5); }
-  .sh-input { flex:1; background:none; border:none; outline:none; color:var(--text);
-    font-family:'Heebo',sans-serif; font-size:15px; resize:none;
-    max-height:120px; min-height:24px; line-height:1.5; direction:rtl; }
+  .sh-input { flex:1; min-width:0; background:transparent; border:none; outline:none; color:#f0f0f5;
+    -webkit-text-fill-color:#f0f0f5; caret-color:#ff6fa3; opacity:1; -webkit-appearance:none; appearance:none; border-radius:0;
+    font-family:'Heebo',sans-serif; font-size:16px; resize:none;
+    max-height:120px; min-height:24px; line-height:1.5; direction:rtl; color-scheme:dark; }
   .sh-input::placeholder { color:var(--text-muted); }
   .sh-send { width:38px; height:38px; border-radius:10px; background:var(--accent);
     border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
@@ -127,12 +129,37 @@ export default function Shemi() {
   const [isTyping, setIsTyping] = useState(false);
   const [msgCount, setMsgCount] = useState(0);
   const historyRef = useRef([]);
-  const messagesEndRef = useRef(null);
+  const messagesRef = useRef(null);
   const textareaRef = useRef(null);
 
+  // Scroll only the messages box (scrollIntoView also scrolls the whole page, which made the layout jump)
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = messagesRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, isTyping]);
+
+  // Keep the app exactly as tall as the visible area, so the on-screen keyboard never covers the input
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    const update = () => {
+      const h = Math.min(window.innerHeight, vv ? vv.height : window.innerHeight);
+      root.style.setProperty('--app-h', Math.round(h) + 'px');
+      if (window.scrollY || (vv && vv.offsetTop)) window.scrollTo(0, 0);
+      const el = messagesRef.current;
+      if (el && document.activeElement === textareaRef.current) el.scrollTop = el.scrollHeight;
+    };
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', update);
+    if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
+      if (vv) { vv.removeEventListener('resize', update); vv.removeEventListener('scroll', update); }
+      root.style.removeProperty('--app-h');
+    };
+  }, []);
 
   async function send(text) {
     const q = (text || input).trim();
@@ -196,7 +223,7 @@ export default function Shemi() {
           <span className="sh-badge">Beta</span>
         </header>
 
-        <div className="sh-messages">
+        <div className="sh-messages" ref={messagesRef}>
           {messages.length === 0 && (
             <div className="sh-welcome">
               <div className="sh-welcome-av">מ</div>
@@ -228,7 +255,6 @@ export default function Shemi() {
               </div>
             </div>
           )}
-          <div ref={messagesEndRef} />
         </div>
 
         <div className="sh-suggestions">
