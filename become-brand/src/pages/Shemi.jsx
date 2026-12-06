@@ -157,6 +157,7 @@ const MAX_MSGS = 12;
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+  html, body { overflow: hidden; overflow-x: hidden; width: 100%; height: 100%; position: fixed; }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --bg: #0a0a0f; --surface: #13131a; --surface2: #1c1c26;
@@ -167,7 +168,7 @@ const css = `
   .sh-avatar,.sh-welcome-av,.sh-msg-avatar { background:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-225x300.jpg') center 22%/cover no-repeat !important; color:transparent !important; font-size:0 !important; }
     @keyframes shRootIn { from{opacity:0} to{opacity:1} }
   .shemi-root { font-family:'Heebo',sans-serif; background:var(--bg); color:var(--text); animation:shRootIn 0.4s ease;
-    height:100dvh; height:var(--app-height,100dvh); display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
+    position:fixed; inset:0; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
   .sh-header { display:flex; align-items:center; gap:14px; padding:16px 20px;
     border-bottom:1px solid var(--border); background:rgba(10,10,15,0.9);
     backdrop-filter:blur(20px); flex-shrink:0; }
@@ -232,12 +233,12 @@ const css = `
   .sh-send:hover { background:#c4225f; transform:scale(1.05); }
   .sh-send:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
   .sh-send svg { width:18px; height:18px; fill:white; }
-  .sh-welcome { text-align:center; padding:32px 16px; }
-  .sh-welcome-av { width:80px; height:80px; border-radius:50%;
+  .sh-welcome { text-align:center; padding:16px 16px 8px; }
+  .sh-welcome-av { width:70px; height:70px; border-radius:50%;
     background:linear-gradient(135deg,var(--accent),var(--accent2));
     display:flex; align-items:center; justify-content:center;
-    font-size:32px; font-weight:900; color:white; margin:0 auto 16px;
-    box-shadow:0 0 40px rgba(232,53,122,0.35); }
+    font-size:28px; font-weight:900; color:white; margin:0 auto 12px;
+    box-shadow:0 0 30px rgba(232,53,122,0.35); }
   .sh-welcome h2 { font-size:22px; font-weight:900; margin-bottom:8px; }
   .sh-welcome p { font-size:14px; color:var(--text-dim); max-width:300px; margin:0 auto; line-height:1.6; }
   .sh-tags { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:16px; }
