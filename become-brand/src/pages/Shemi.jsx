@@ -218,19 +218,19 @@ const css = `
     color:var(--text-dim); font-family:'Heebo',sans-serif; font-size:13px; font-weight:500;
     padding:7px 14px; border-radius:20px; cursor:pointer; transition:all 0.2s; }
   .sh-chip:hover { background:rgba(232,53,122,0.15); border-color:rgba(232,53,122,0.4); color:#ff9ec0; }
-  .sh-input-area { padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--border);
-    background:var(--bg); flex-shrink:0; }
-  .sh-input-row { display:flex; gap:10px; align-items:flex-end; background:var(--surface);
-    border:1px solid var(--border); border-radius:16px; padding:8px 10px 8px 14px;
-    transition:border-color 0.2s; }
+  .sh-input-area { padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px)); border-top:1px solid rgba(232,53,122,0.2);
+    background:rgba(10,10,15,0.98); flex-shrink:0; box-shadow:0 -8px 24px rgba(0,0,0,0.5); }
+  .sh-input-row { display:flex; gap:10px; align-items:flex-end; background:var(--surface2);
+    border:1.5px solid rgba(232,53,122,0.3); border-radius:16px; padding:10px 10px 10px 16px;
+    transition:border-color 0.2s; box-shadow:0 0 0 1px rgba(232,53,122,0.08); }
   .sh-input-row:focus-within { border-color:rgba(232,53,122,0.5); }
   .sh-input { flex:1; background:none; border:none; outline:none; color:var(--text);
     -webkit-text-fill-color:var(--text); font-family:'Heebo',sans-serif; font-size:15px; resize:none;
     max-height:120px; min-height:24px; line-height:1.5; direction:rtl; }
-  .sh-input::placeholder { color:var(--text-muted); }
-  .sh-send { width:38px; height:38px; border-radius:10px; background:var(--accent);
+  .sh-input::placeholder { color:rgba(240,240,245,0.4); }
+  .sh-send { width:42px; height:42px; border-radius:12px; background:var(--accent);
     border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
-    flex-shrink:0; transition:all 0.2s; }
+    flex-shrink:0; transition:all 0.2s; box-shadow:0 2px 12px rgba(232,53,122,0.5); }
   .sh-send:hover { background:#c4225f; transform:scale(1.05); }
   .sh-send:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
   .sh-send svg { width:18px; height:18px; fill:white; }
