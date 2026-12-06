@@ -24,12 +24,13 @@ const css = `
   }
   .sh-avatar,.sh-welcome-av,.sh-msg-avatar { background:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-225x300.jpg') center 22%/cover no-repeat !important; color:transparent !important; font-size:0 !important; }
     div.shemi-root { background: radial-gradient(ellipse 90% 55% at 50% 0%, rgba(232,53,122,0.28), transparent 65%), radial-gradient(ellipse 70% 45% at 50% 100%, rgba(255,111,163,0.14), transparent 65%), #0a0a0f; }
-.shemi-root .sh-welcome { padding:48px 16px; }
-.shemi-root .sh-welcome-av { width:210px; height:210px; margin:0 auto 24px; background-image:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-scaled.jpg') !important; box-shadow:0 0 0 3px rgba(232,53,122,0.65), 0 0 90px rgba(232,53,122,0.5), 0 24px 60px rgba(0,0,0,0.6); animation:shFloat 6s ease-in-out infinite; }
+.shemi-root .sh-welcome { padding:12px 16px; margin:auto 0; }
+.sh-messages.empty { overflow:hidden; }
+.shemi-root .sh-welcome-av { width:min(210px,calc(var(--app-h,100dvh)*0.25)); height:min(210px,calc(var(--app-h,100dvh)*0.25)); margin:0 auto 16px; background-image:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-scaled.jpg') !important; box-shadow:0 0 0 3px rgba(232,53,122,0.65), 0 0 90px rgba(232,53,122,0.5), 0 24px 60px rgba(0,0,0,0.6); animation:shFloat 6s ease-in-out infinite; }
 @keyframes shFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
 .shemi-root .sh-welcome h2 { font-size:40px; letter-spacing:-0.5px; margin-bottom:12px; background:linear-gradient(90deg,#ffffff,#ff6fa3); -webkit-background-clip:text; background-clip:text; color:transparent; }
 .shemi-root .sh-welcome p { font-size:18px; max-width:440px; }
-@media (max-width:600px) { .shemi-root .sh-welcome-av { width:160px; height:160px; } .shemi-root .sh-welcome h2 { font-size:30px; } }
+@media (max-width:600px) { .shemi-root .sh-welcome h2 { font-size:28px; margin-bottom:8px; } .shemi-root .sh-welcome p { font-size:16px; } .shemi-root .sh-tags { margin-top:12px; } }
 @keyframes shRootIn { from{opacity:0} to{opacity:1} }
   .shemi-root { font-family:'Heebo',sans-serif; background:var(--bg); color:var(--text); animation:shRootIn 0.4s ease;
     height:var(--app-h,100dvh); width:100%; max-width:100vw; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
@@ -223,7 +224,7 @@ export default function Shemi() {
           <span className="sh-badge">Beta</span>
         </header>
 
-        <div className="sh-messages" ref={messagesRef}>
+        <div className={`sh-messages${messages.length === 0 ? ' empty' : ''}`} ref={messagesRef}>
           {messages.length === 0 && (
             <div className="sh-welcome">
               <div className="sh-welcome-av">מ</div>
