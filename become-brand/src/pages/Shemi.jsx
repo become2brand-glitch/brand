@@ -157,7 +157,7 @@ const MAX_MSGS = 12;
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
-  html, body { overflow: hidden; overflow-x: hidden; width: 100%; height: 100%; position: fixed; }
+  html { height: 100%; } body { height: 100%; overflow: hidden; }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --bg: #0a0a0f; --surface: #13131a; --surface2: #1c1c26;
@@ -168,7 +168,7 @@ const css = `
   .sh-avatar,.sh-welcome-av,.sh-msg-avatar { background:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-225x300.jpg') center 22%/cover no-repeat !important; color:transparent !important; font-size:0 !important; }
     @keyframes shRootIn { from{opacity:0} to{opacity:1} }
   .shemi-root { font-family:'Heebo',sans-serif; background:var(--bg); color:var(--text); animation:shRootIn 0.4s ease;
-    position:fixed; inset:0; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
+    position:fixed; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
   .sh-header { display:flex; align-items:center; gap:14px; padding:16px 20px;
     border-bottom:1px solid var(--border); background:rgba(10,10,15,0.9);
     backdrop-filter:blur(20px); flex-shrink:0; }
@@ -183,8 +183,8 @@ const css = `
   .sh-badge { margin-right:auto; background:rgba(232,53,122,0.15);
     border:1px solid rgba(232,53,122,0.3); color:#ff9ec0;
     font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; }
-  .sh-messages { flex:1; overflow-y:auto; padding:24px 16px;
-    display:flex; flex-direction:column; gap:16px; scroll-behavior:smooth; }
+  .sh-messages { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    padding:24px 16px; display:flex; flex-direction:column; gap:16px; scroll-behavior:smooth; }
   .sh-messages::-webkit-scrollbar { width:4px; }
   .sh-messages::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
   .sh-msg-row { display:flex; gap:10px; align-items:flex-end; max-width:100%; }
@@ -210,14 +210,15 @@ const css = `
     animation:shBounce 1.4s infinite; }
   .sh-dot:nth-child(2){animation-delay:0.2s;} .sh-dot:nth-child(3){animation-delay:0.4s;}
   @keyframes shBounce { 0%,60%,100%{transform:translateY(0);opacity:0.4} 30%{transform:translateY(-6px);opacity:1} }
-  .sh-suggestions { padding:10px 16px; display:flex; gap:8px; overflow-x:auto;
+  .sh-suggestions { padding:8px 16px; display:flex; gap:8px; overflow-x:auto;
     flex-shrink:0; border-top:1px solid var(--border); }
+  .sh-suggestions.hidden { display:none; }
   .sh-suggestions::-webkit-scrollbar { display:none; }
   .sh-chip { white-space:nowrap; background:var(--surface2); border:1px solid var(--border);
     color:var(--text-dim); font-family:'Heebo',sans-serif; font-size:13px; font-weight:500;
     padding:7px 14px; border-radius:20px; cursor:pointer; transition:all 0.2s; }
   .sh-chip:hover { background:rgba(232,53,122,0.15); border-color:rgba(232,53,122,0.4); color:#ff9ec0; }
-  .sh-input-area { padding:12px 16px 16px; border-top:1px solid var(--border);
+  .sh-input-area { padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--border);
     background:var(--bg); flex-shrink:0; }
   .sh-input-row { display:flex; gap:10px; align-items:flex-end; background:var(--surface);
     border:1px solid var(--border); border-radius:16px; padding:8px 10px 8px 14px;
@@ -271,19 +272,6 @@ export default function Shemi() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  useEffect(() => {
-    const setHeight = () => {
-      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-      document.documentElement.style.setProperty('--app-height', h + 'px');
-    };
-    setHeight();
-    window.visualViewport?.addEventListener('resize', setHeight);
-    window.addEventListener('resize', setHeight);
-    return () => {
-      window.visualViewport?.removeEventListener('resize', setHeight);
-      window.removeEventListener('resize', setHeight);
-    };
-  }, []);
 
   async function send(text) {
     const q = (text || input).trim();
@@ -382,7 +370,7 @@ export default function Shemi() {
           <div ref={messagesEndRef} />
         </div>
 
-        <div className="sh-suggestions">
+        <div className={`sh-suggestions${messages.length > 0 ? " hidden" : ""}`}>
           {SUGGESTIONS.map(s => (
             <button key={s} className="sh-chip" onClick={() => send(s)}>{s}</button>
           ))}
