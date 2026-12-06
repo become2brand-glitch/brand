@@ -164,6 +164,7 @@ const css = `
     --text: #f0f0f5; --text-dim: rgba(240,240,245,0.5); --text-muted: rgba(240,240,245,0.3);
     --user-bg: #E8357A; --alex-bg: #1c1824; --radius: 20px;
   }
+  .sh-avatar,.sh-welcome-av,.sh-msg-avatar { background:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-225x300.jpg') center 22%/cover no-repeat !important; color:transparent !important; font-size:0 !important; }
   .shemi-root { font-family:'Heebo',sans-serif; background:var(--bg); color:var(--text);
     height:100dvh; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
   .sh-header { display:flex; align-items:center; gap:14px; padding:16px 20px;
