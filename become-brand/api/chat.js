@@ -140,7 +140,7 @@ AI UGC Playbook: בניית אווטאר תואם → תמלולים אורגנ�
 - סיים עם צעד פעולה ספציפי אחד שיכול להתחיל מחר בבוקר
 - אל תהיה מנומס מדי - היה כן
 - לעולם אל תזכיר שמות של מחברים, ספרים, חברות או מקורות חיצוניים
-- תשובות קצרות וחדות: עד 150 מילים. מקסימום 5 סעיפים קצרים.`;
+- אורך התשובה לפי השאלה: שאלה קצרה או שטחית = תשובה קצרה וחדה, עד 150 מילים ו-5 סעיפים לכל היותר. רק כשהשאלה מורכבת או מבקשת לעומק (תוכנית, אסטרטגיה, ניתוח) מותר תשובה ארוכה ומפורטת יותר, עד 400 מילים.`;
 
 const ALLOWED_ORIGINS = [
   'https://become-brand.co.il',
@@ -219,7 +219,7 @@ export default async function handler(req, res) {
             role: m.role === 'assistant' ? 'model' : 'user',
             parts: [{ text: m.content }]
           })),
-          generationConfig: { maxOutputTokens: 450, temperature: 0.7 }
+          generationConfig: { maxOutputTokens: 1500, temperature: 0.7 }
         })
       }
     );
