@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 
 
 const SUGGESTIONS = [
@@ -79,26 +79,29 @@ const css = `
     flex-shrink:0; border-top:1px solid var(--border); }
   .sh-suggestions::-webkit-scrollbar { display:none; }
   .sh-chip { white-space:nowrap; background:var(--surface2); border:1px solid var(--border);
-    color:var(--text-dim); font-family:'Heebo',sans-serif; font-size:13px; font-weight:500;
-    padding:7px 14px; border-radius:20px; cursor:pointer; transition:all 0.2s; }
+    color:rgba(240,240,245,0.75); font-family:'Heebo',sans-serif; font-size:14px; font-weight:500;
+    padding:9px 16px; border-radius:22px; cursor:pointer; transition:all 0.2s; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   .sh-chip:hover { background:rgba(232,53,122,0.15); border-color:rgba(232,53,122,0.4); color:#ff9ec0; }
-  .sh-input-area { padding:12px 16px calc(16px + env(safe-area-inset-bottom)); border-top:1px solid var(--border);
+  .sh-input-area { padding:10px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--border);
     background:var(--bg); flex-shrink:0; }
-  .sh-input-row { display:flex; gap:10px; align-items:flex-end; background:var(--surface);
-    border:1px solid var(--border); border-radius:16px; padding:8px 10px 8px 14px;
-    transition:border-color 0.2s; }
-  .sh-input-row:focus-within { border-color:rgba(232,53,122,0.5); }
+  .sh-input-row { display:flex; gap:8px; align-items:flex-end; background:var(--surface2);
+    border:1.5px solid rgba(255,255,255,0.14); border-radius:26px; padding:5px 8px 5px 5px; min-height:54px;
+    transition:border-color 0.2s, box-shadow 0.2s; }
+  .sh-input-row:focus-within { border-color:rgba(232,53,122,0.75); box-shadow:0 0 0 3px rgba(232,53,122,0.16); }
   .sh-input { flex:1; min-width:0; background:transparent; border:none; outline:none; color:#f0f0f5;
     -webkit-text-fill-color:#f0f0f5; caret-color:#ff6fa3; opacity:1; -webkit-appearance:none; appearance:none; border-radius:0;
     font-family:'Heebo',sans-serif; font-size:16px; resize:none;
-    max-height:120px; min-height:24px; line-height:1.5; direction:rtl; color-scheme:dark; }
-  .sh-input::placeholder { color:var(--text-muted); }
-  .sh-send { width:38px; height:38px; border-radius:10px; background:var(--accent);
+    max-height:120px; min-height:44px; padding:10px 14px; line-height:1.5; direction:rtl; color-scheme:dark; display:block; }
+  .sh-input::placeholder { color:rgba(240,240,245,0.5); }
+  .sh-send { width:44px; height:44px; border-radius:50%; background:var(--accent);
     border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
-    flex-shrink:0; transition:all 0.2s; }
-  .sh-send:hover { background:#c4225f; transform:scale(1.05); }
-  .sh-send:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
-  .sh-send svg { width:18px; height:18px; fill:white; }
+    flex-shrink:0; transition:background 0.2s, opacity 0.2s, transform 0.1s; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  .sh-send:active:not(:disabled) { transform:scale(0.92); }
+  @media (hover:hover) { .sh-send:hover:not(:disabled) { background:#c4225f; } }
+  .sh-send:disabled { opacity:0.35; cursor:default; }
+  .sh-send svg { width:20px; height:20px; fill:white; transform:scaleX(-1); }
+  .shemi-root.kb .sh-tags { display:none; }
+  @media (max-width:600px) { .sh-disclaimer { display:none; } }
   .sh-welcome { text-align:center; padding:32px 16px; }
   .sh-welcome-av { width:80px; height:80px; border-radius:50%;
     background:linear-gradient(135deg,var(--accent),var(--accent2));
@@ -130,8 +133,18 @@ export default function Shemi() {
   const [isTyping, setIsTyping] = useState(false);
   const [msgCount, setMsgCount] = useState(0);
   const historyRef = useRef([]);
+  const [focused, setFocused] = useState(false);
   const messagesRef = useRef(null);
   const textareaRef = useRef(null);
+  const sendingRef = useRef(false);
+
+  // Resize the textarea in the same frame as the text change (no flicker / no jump)
+  useLayoutEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = '0px';
+    el.style.height = Math.min(Math.max(el.scrollHeight, 44), 120) + 'px';
+  }, [input]);
 
   // Scroll only the messages box (scrollIntoView also scrolls the whole page, which made the layout jump)
   useEffect(() => {
@@ -164,9 +177,9 @@ export default function Shemi() {
 
   async function send(text) {
     const q = (text || input).trim();
-    if (!q || isTyping) return;
+    if (!q || isTyping || sendingRef.current) return;
+    sendingRef.current = true;
     setInput('');
-    if (textareaRef.current) textareaRef.current.style.height = 'auto';
 
     const newHistory = [...historyRef.current, { role: 'user', content: q }];
     historyRef.current = newHistory;
@@ -174,6 +187,7 @@ export default function Shemi() {
 
     if (msgCount >= MAX_MSGS) {
       setMessages(prev => [...prev, { role: 'alex', text: `הגעת למגבלת ${MAX_MSGS} הודעות. רענן את הדף להמשך.` }]);
+      sendingRef.current = false;
       return;
     }
 
@@ -196,6 +210,7 @@ export default function Shemi() {
     }
 
     setIsTyping(false);
+    sendingRef.current = false;
   }
 
   function handleKey(e) {
@@ -206,15 +221,13 @@ export default function Shemi() {
   }
 
   function autoResize(e) {
-    e.target.style.height = 'auto';
-    e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
     setInput(e.target.value);
   }
 
   return (
     <>
       <style>{css}</style>
-      <div className="shemi-root">
+      <div className={`shemi-root${focused ? ' kb' : ''}`}>
         <header className="sh-header">
           <div className="sh-avatar">מ</div>
           <div className="sh-header-info">
@@ -258,25 +271,36 @@ export default function Shemi() {
           )}
         </div>
 
-        <div className="sh-suggestions">
-          {SUGGESTIONS.map(s => (
-            <button key={s} className="sh-chip" onClick={() => send(s)}>{s}</button>
-          ))}
-        </div>
+        {messages.length === 0 && (
+          <div className="sh-suggestions">
+            {SUGGESTIONS.map(s => (
+              <button key={s} className="sh-chip" onClick={() => send(s)}>{s}</button>
+            ))}
+          </div>
+        )}
 
         <div className="sh-input-area">
           <div className="sh-input-row">
             <textarea
               ref={textareaRef}
               className="sh-input"
-              placeholder="שאל שאלה עסקית מפורטת ככל הניתן"
+              placeholder={isTyping ? 'שמי כותב...' : 'שאל אותי כל שאלה...'}
               rows={1}
               value={input}
               onChange={autoResize}
               onKeyDown={handleKey}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              enterKeyHint="send"
+              autoComplete="off"
+              aria-label="הקלד שאלה"
             />
             <button
               className="sh-send"
+              type="button"
+              aria-label="שלח"
+              onPointerDown={e => e.preventDefault()}
+              onMouseDown={e => e.preventDefault()}
               onClick={() => send()}
               disabled={!input.trim() || isTyping}
             >
