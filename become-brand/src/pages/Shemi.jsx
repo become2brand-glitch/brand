@@ -157,7 +157,7 @@ const MAX_MSGS = 12;
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
-  html { height: 100%; } body { height: 100%; overflow: hidden; }
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; -webkit-overflow-scrolling:touch; }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --bg: #0a0a0f; --surface: #13131a; --surface2: #1c1c26;
@@ -168,7 +168,7 @@ const css = `
   .sh-avatar,.sh-welcome-av,.sh-msg-avatar { background:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-225x300.jpg') center 22%/cover no-repeat !important; color:transparent !important; font-size:0 !important; }
     @keyframes shRootIn { from{opacity:0} to{opacity:1} }
   .shemi-root { font-family:'Heebo',sans-serif; background:var(--bg); color:var(--text); animation:shRootIn 0.4s ease;
-    position:fixed; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
+    width:100%; height:100%; height:100svh; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
   .sh-header { display:flex; align-items:center; gap:14px; padding:16px 20px;
     border-bottom:1px solid var(--border); background:rgba(10,10,15,0.9);
     backdrop-filter:blur(20px); flex-shrink:0; }
@@ -386,6 +386,11 @@ export default function Shemi() {
               value={input}
               onChange={autoResize}
               onKeyDown={handleKey}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck="false"
+              enterKeyHint="send"
             />
             <button
               className="sh-send"
