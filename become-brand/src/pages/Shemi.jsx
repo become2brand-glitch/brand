@@ -166,7 +166,7 @@ const css = `
   }
     @keyframes shRootIn { from{opacity:0} to{opacity:1} }
   .shemi-root { font-family:'Heebo',sans-serif; background:var(--bg); color:var(--text); animation:shRootIn 0.4s ease;
-    height:100dvh; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
+    height:100dvh; height:var(--app-height,100dvh); display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
   .sh-header { display:flex; align-items:center; gap:14px; padding:16px 20px;
     border-bottom:1px solid var(--border); background:rgba(10,10,15,0.9);
     backdrop-filter:blur(20px); flex-shrink:0; }
@@ -222,7 +222,7 @@ const css = `
     transition:border-color 0.2s; }
   .sh-input-row:focus-within { border-color:rgba(232,53,122,0.5); }
   .sh-input { flex:1; background:none; border:none; outline:none; color:var(--text);
-    font-family:'Heebo',sans-serif; font-size:15px; resize:none;
+    -webkit-text-fill-color:var(--text); font-family:'Heebo',sans-serif; font-size:15px; resize:none;
     max-height:120px; min-height:24px; line-height:1.5; direction:rtl; }
   .sh-input::placeholder { color:var(--text-muted); }
   .sh-send { width:38px; height:38px; border-radius:10px; background:var(--accent);
@@ -268,6 +268,20 @@ export default function Shemi() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
+
+  useEffect(() => {
+    const setHeight = () => {
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty('--app-height', h + 'px');
+    };
+    setHeight();
+    window.visualViewport?.addEventListener('resize', setHeight);
+    window.addEventListener('resize', setHeight);
+    return () => {
+      window.visualViewport?.removeEventListener('resize', setHeight);
+      window.removeEventListener('resize', setHeight);
+    };
+  }, []);
 
   async function send(text) {
     const q = (text || input).trim();
