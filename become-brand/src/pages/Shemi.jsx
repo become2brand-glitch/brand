@@ -22,7 +22,14 @@ const css = `
     --user-bg: #E8357A; --alex-bg: #1c1824; --radius: 20px;
   }
   .sh-avatar,.sh-welcome-av,.sh-msg-avatar { background:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-225x300.jpg') center 22%/cover no-repeat !important; color:transparent !important; font-size:0 !important; }
-    @keyframes shRootIn { from{opacity:0} to{opacity:1} }
+    div.shemi-root { background: radial-gradient(ellipse 90% 55% at 50% 0%, rgba(232,53,122,0.28), transparent 65%), radial-gradient(ellipse 70% 45% at 50% 100%, rgba(255,111,163,0.14), transparent 65%), #0a0a0f; }
+.shemi-root .sh-welcome { padding:48px 16px; }
+.shemi-root .sh-welcome-av { width:210px; height:210px; margin:0 auto 24px; background-image:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-scaled.jpg') !important; box-shadow:0 0 0 3px rgba(232,53,122,0.65), 0 0 90px rgba(232,53,122,0.5), 0 24px 60px rgba(0,0,0,0.6); animation:shFloat 6s ease-in-out infinite; }
+@keyframes shFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+.shemi-root .sh-welcome h2 { font-size:40px; letter-spacing:-0.5px; margin-bottom:12px; background:linear-gradient(90deg,#ffffff,#ff6fa3); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.shemi-root .sh-welcome p { font-size:18px; max-width:440px; }
+@media (max-width:600px) { .shemi-root .sh-welcome-av { width:160px; height:160px; } .shemi-root .sh-welcome h2 { font-size:30px; } }
+@keyframes shRootIn { from{opacity:0} to{opacity:1} }
   .shemi-root { font-family:'Heebo',sans-serif; background:var(--bg); color:var(--text); animation:shRootIn 0.4s ease;
     height:100dvh; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
   .sh-header { display:flex; align-items:center; gap:14px; padding:16px 20px;
