@@ -290,21 +290,7 @@ export default function Shemi() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  // Set exact height on mount and orientation change only (NOT on keyboard)
-  useEffect(() => {
-    const root = document.querySelector('.shemi-root');
-    const applySize = () => {
-      if (!root) return;
-      // Use screen height as base — ignores keyboard and browser chrome
-      const h = window.screen.height;
-      const w = window.screen.width;
-      const isLandscape = w > h;
-      root.style.height = (isLandscape ? w : h) + 'px';
-    };
-    applySize();
-    window.addEventListener('orientationchange', () => setTimeout(applySize, 300));
-    return () => window.removeEventListener('orientationchange', applySize);
-  }, []);
+
 
 
   async function send(text) {
