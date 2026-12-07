@@ -207,32 +207,35 @@ export default async function handler(req, res) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(500).json({ error: 'API key not configured' });
 
-  try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: SYSTEM }] },
-          contents: messages.map(m => ({
-            role: m.role === 'assistant' ? 'model' : 'user',
-            parts: [{ text: m.content }]
-          })),
-          generationConfig: { maxOutputTokens: 1500, temperature: 0.7 }
-        })
+  const body = JSON.stringify({
+    system_instruction: { parts: [{ text: SYSTEM }] },
+    contents: messages.map(m => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }]
+    })),
+    generationConfig: { maxOutputTokens: 1500, temperature: 0.7 }
+  });
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await new Promise(r => setTimeout(r, attempt * 1500));
+    try {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }
+      );
+      const data = await r.json();
+      if (!r.ok) {
+        const isOverload = r.status === 503 || data?.error?.message?.includes('high demand') || data?.error?.message?.includes('overloaded');
+        if (isOverload && attempt < 2) continue;
+        console.error('Gemini error:', data);
+        return res.status(502).json({ error: 'שירות AI זמנית עמוס, נסה שוב בעוד רגע' });
       }
-    );
-    const data = await r.json();
-    if (!r.ok) {
-      const geminiMsg = data?.error?.message || data?.error?.status || JSON.stringify(data);
-      console.error('Gemini error:', data);
-      return res.status(502).json({ error: `Gemini: ${geminiMsg}` });
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return res.status(200).json({ text });
+    } catch (err) {
+      if (attempt < 2) continue;
+      console.error('Handler error:', err);
+      return res.status(500).json({ error: 'Failed to call AI service' });
     }
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    res.status(200).json({ text });
-  } catch (err) {
-    console.error('Handler error:', err);
-    res.status(500).json({ error: 'Failed to call AI service' });
   }
 }
