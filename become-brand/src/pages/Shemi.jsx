@@ -318,7 +318,7 @@ export default function Shemi() {
         body: JSON.stringify({ messages: newHistory.slice(-10), system: SYSTEM })
       });
       const data = await res.json();
-      const reply = data.text || 'אירעה שגיאה. נסה שוב.';
+      const reply = data.text || (data.error ? 'שגיאה: ' + data.error : 'אירעה שגיאה. נסה שוב.');
       historyRef.current = [...newHistory, { role: 'assistant', content: reply }];
       setMessages(prev => [...prev, { role: 'alex', text: reply }]);
     } catch {

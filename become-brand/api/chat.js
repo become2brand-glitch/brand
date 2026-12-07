@@ -225,8 +225,9 @@ export default async function handler(req, res) {
     );
     const data = await r.json();
     if (!r.ok) {
+      const geminiMsg = data?.error?.message || data?.error?.status || JSON.stringify(data);
       console.error('Gemini error:', data);
-      return res.status(502).json({ error: 'AI service error' });
+      return res.status(502).json({ error: `Gemini: ${geminiMsg}` });
     }
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
     res.status(200).json({ text });
