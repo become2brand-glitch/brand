@@ -83,7 +83,7 @@ const css = `
   .sh-input { flex:1; background:none; border:none; outline:none; color:var(--text);
     -webkit-text-fill-color:var(--text); font-family:'Heebo',sans-serif; font-size:16px; resize:none;
     max-height:120px; min-height:24px; line-height:1.5; direction:rtl; }
-  .sh-input::placeholder { color:rgba(240,240,245,0.4); }
+  .sh-input::placeholder { color:rgba(240,240,245,0.4); -webkit-text-fill-color:rgba(240,240,245,0.4); opacity:1; }
   .sh-send { width:42px; height:42px; border-radius:12px; background:var(--accent);
     border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
     flex-shrink:0; transition:all 0.2s; box-shadow:0 2px 12px rgba(232,53,122,0.5); }
@@ -122,10 +122,12 @@ export default function Shemi() {
   const [msgCount, setMsgCount] = useState(0);
   const historyRef = useRef([]);
   const messagesEndRef = useRef(null);
+  const messagesRef = useRef(null);
   const textareaRef = useRef(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = messagesRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, isTyping]);
 
 
@@ -193,7 +195,7 @@ export default function Shemi() {
           <span className="sh-badge">Beta</span>
         </header>
 
-        <div className="sh-messages">
+        <div className="sh-messages" ref={messagesRef}>
           {messages.length === 0 && (
             <div className="sh-welcome">
               <div className="sh-welcome-av">מ</div>
@@ -239,11 +241,13 @@ export default function Shemi() {
             <textarea
               ref={textareaRef}
               className="sh-input"
-              placeholder="שאל שאלה עסקית מפורטת ככל הניתן"
+              placeholder={messages.length === 0 ? "שאל שאלה עסקית מפורטת ככל הניתן" : ""}
               rows={1}
               value={input}
               onChange={autoResize}
               onKeyDown={handleKey}
+              onFocus={() => { setTimeout(() => window.scrollTo(0, 0), 0); setTimeout(() => window.scrollTo(0, 0), 350); }}
+              onBlur={() => window.scrollTo(0, 0)}
               autoComplete="off"
               autoCorrect="off"
               autoCapitalize="off"
