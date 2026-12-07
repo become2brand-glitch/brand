@@ -311,20 +311,17 @@ export default function Shemi() {
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  // Set exact height on mount and orientation change only (NOT on keyboard)
+  // On mobile inside iframe, dvh can misbehave — use 100% of window.innerHeight once
   useEffect(() => {
     const root = document.querySelector('.shemi-root');
-    const applySize = () => {
-      if (!root) return;
-      // Use screen height as base — ignores keyboard and browser chrome
-      const h = window.screen.height;
-      const w = window.screen.width;
-      const isLandscape = w > h;
-      root.style.height = (isLandscape ? w : h) + 'px';
-    };
-    applySize();
-    window.addEventListener('orientationchange', () => setTimeout(applySize, 300));
-    return () => window.removeEventListener('orientationchange', applySize);
+    if (!root) return;
+    const isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+    if (isMobile) {
+      root.style.height = window.innerHeight + 'px';
+      const onOrient = () => setTimeout(() => { root.style.height = window.innerHeight + 'px'; }, 300);
+      window.addEventListener('orientationchange', onOrient);
+      return () => window.removeEventListener('orientationchange', onOrient);
+    }
   }, []);
 
 
