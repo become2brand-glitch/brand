@@ -81,7 +81,7 @@ const css = `
     transition:border-color 0.2s; box-shadow:0 0 0 1px rgba(232,53,122,0.08); }
   .sh-input-row:focus-within { border-color:rgba(232,53,122,0.5); }
   .sh-input { flex:1; background:none; border:none; outline:none; color:var(--text);
-    -webkit-text-fill-color:var(--text); font-family:'Heebo',sans-serif; font-size:15px; resize:none;
+    -webkit-text-fill-color:var(--text); font-family:'Heebo',sans-serif; font-size:16px; resize:none;
     max-height:120px; min-height:24px; line-height:1.5; direction:rtl; }
   .sh-input::placeholder { color:rgba(240,240,245,0.4); }
   .sh-send { width:42px; height:42px; border-radius:12px; background:var(--accent);

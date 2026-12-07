@@ -216,7 +216,8 @@ export default async function handler(req, res) {
     generationConfig: { maxOutputTokens: 4096, temperature: 0.7 }
   });
 
-  for (let attempt = 0; attempt < 3; attempt++) {
+  const MAX_ATTEMPTS = 4;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     if (attempt > 0) await new Promise(r => setTimeout(r, attempt * 1500));
     try {
       const r = await fetch(
@@ -225,17 +226,17 @@ export default async function handler(req, res) {
       );
       const data = await r.json();
       if (!r.ok) {
-        const isOverload = r.status === 503 || data?.error?.message?.includes('high demand') || data?.error?.message?.includes('overloaded');
-        if (isOverload && attempt < 2) continue;
+        const isRetryable = [429, 500, 502, 503, 504].includes(r.status) || data?.error?.message?.includes('high demand') || data?.error?.message?.includes('overloaded');
+        if (isRetryable && attempt < MAX_ATTEMPTS - 1) continue;
         console.error('Gemini error:', data);
-        return res.status(502).json({ error: 'שירות AI זמנית עמוס, נסה שוב בעוד רגע' });
+        return res.status(502).json({ error: `שירות AI זמנית עמוס, נסה שוב בעוד רגע (קוד ${r.status})` });
       }
       const parts = data.candidates?.[0]?.content?.parts || [];
       const text = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('').trim();
       if (data.candidates?.[0]?.finishReason && data.candidates[0].finishReason !== 'STOP') console.warn('Gemini finishReason:', data.candidates[0].finishReason);
       return res.status(200).json({ text });
     } catch (err) {
-      if (attempt < 2) continue;
+      if (attempt < MAX_ATTEMPTS - 1) continue;
       console.error('Handler error:', err);
       return res.status(500).json({ error: 'Failed to call AI service' });
     }
