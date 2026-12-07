@@ -213,7 +213,7 @@ export default async function handler(req, res) {
       role: m.role === 'assistant' ? 'model' : 'user',
       parts: [{ text: m.content }]
     })),
-    generationConfig: { maxOutputTokens: 1500, temperature: 0.7 }
+    generationConfig: { maxOutputTokens: 4096, temperature: 0.7 }
   });
 
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -230,7 +230,9 @@ export default async function handler(req, res) {
         console.error('Gemini error:', data);
         return res.status(502).json({ error: 'שירות AI זמנית עמוס, נסה שוב בעוד רגע' });
       }
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parts = data.candidates?.[0]?.content?.parts || [];
+      const text = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('').trim();
+      if (data.candidates?.[0]?.finishReason && data.candidates[0].finishReason !== 'STOP') console.warn('Gemini finishReason:', data.candidates[0].finishReason);
       return res.status(200).json({ text });
     } catch (err) {
       if (attempt < 2) continue;
