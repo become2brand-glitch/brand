@@ -175,7 +175,7 @@ const MAX_MSGS = 12;
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
-  html, body { margin:0; padding:0; overflow:hidden; width:100%; height:100%; }
+  html, body { margin:0; padding:0; overflow:hidden; width:100%; height:100%; position:fixed; inset:0; overscroll-behavior:none; touch-action:manipulation; -webkit-text-size-adjust:100%; }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --bg: #0a0a0f; --surface: #13131a; --surface2: #1c1c26;
@@ -186,7 +186,7 @@ const css = `
   .sh-avatar,.sh-welcome-av,.sh-msg-avatar { background:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-225x300.jpg') center 22%/cover no-repeat !important; color:transparent !important; font-size:0 !important; }
     @keyframes shRootIn { from{opacity:0} to{opacity:1} }
   .shemi-root { font-family:'Heebo',sans-serif; background:var(--bg); color:var(--text); animation:shRootIn 0.4s ease;
-    position:fixed; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
+    position:fixed; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; overflow:hidden; direction:rtl; overscroll-behavior:none; max-width:100vw; }
   .sh-header { display:flex; align-items:center; gap:14px; padding:16px 20px;
     border-bottom:1px solid var(--border); background:rgba(10,10,15,0.9);
     backdrop-filter:blur(20px); flex-shrink:0; }
@@ -201,7 +201,7 @@ const css = `
   .sh-badge { margin-right:auto; background:rgba(232,53,122,0.15);
     border:1px solid rgba(232,53,122,0.3); color:#ff9ec0;
     font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; }
-  .sh-messages { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  .sh-messages { flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:none; min-width:0;
     padding:24px 16px; display:flex; flex-direction:column; gap:16px; scroll-behavior:smooth; }
   .sh-messages::-webkit-scrollbar { width:4px; }
   .sh-messages::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
