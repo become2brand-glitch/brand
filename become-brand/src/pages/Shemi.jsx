@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 const SYSTEM = `אתה "שמי מרדכי" - יועץ אסטרטגי AI חד ומדויק.
 
@@ -177,7 +177,6 @@ const css = `
   @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
   html, body { margin:0; padding:0; overflow:hidden; width:100%; height:100%; }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body, #root { height:100%; width:100%; max-width:100vw; overflow:hidden; overscroll-behavior:none; background:#0a0a0f; -webkit-text-size-adjust:100%; }
   :root {
     --bg: #0a0a0f; --surface: #13131a; --surface2: #1c1c26;
     --border: rgba(255,255,255,0.07); --accent: #E8357A; --accent2: #ff6fa3;
@@ -185,15 +184,7 @@ const css = `
     --user-bg: #E8357A; --alex-bg: #1c1824; --radius: 20px;
   }
   .sh-avatar,.sh-welcome-av,.sh-msg-avatar { background:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-225x300.jpg') center 22%/cover no-repeat !important; color:transparent !important; font-size:0 !important; }
-    div.shemi-root { background: radial-gradient(ellipse 90% 55% at 50% 0%, rgba(232,53,122,0.28), transparent 65%), radial-gradient(ellipse 70% 45% at 50% 100%, rgba(255,111,163,0.14), transparent 65%), #0a0a0f; }
-.shemi-root .sh-welcome { padding:8px 16px; }
-.sh-messages.empty { overflow:hidden; }
-.shemi-root .sh-welcome-av { width:90px; height:90px; margin:0 auto 16px; background-image:url('https://become-brand.co.il/wp-content/uploads/2026/12/1796576189950_IMG_3074-scaled.jpg') !important; box-shadow:0 0 0 3px rgba(232,53,122,0.65), 0 0 90px rgba(232,53,122,0.5), 0 24px 60px rgba(0,0,0,0.6);  }
-@keyframes shFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
-.shemi-root .sh-welcome h2 { font-size:24px; letter-spacing:-0.3px; margin-bottom:6px; background:linear-gradient(90deg,#ffffff,#ff6fa3); -webkit-background-clip:text; background-clip:text; color:transparent; }
-.shemi-root .sh-welcome p { font-size:14px; max-width:300px; }
-@media (max-width:600px) { .shemi-root .sh-welcome h2 { font-size:28px; margin-bottom:8px; } .shemi-root .sh-welcome p { font-size:16px; } .shemi-root .sh-tags { margin-top:12px; } }
-@keyframes shRootIn { from{opacity:0} to{opacity:1} }
+    @keyframes shRootIn { from{opacity:0} to{opacity:1} }
   .shemi-root { font-family:'Heebo',sans-serif; background:var(--bg); color:var(--text); animation:shRootIn 0.4s ease;
     position:fixed; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; overflow:hidden; direction:rtl; }
   .sh-header { display:flex; align-items:center; gap:14px; padding:16px 20px;
@@ -242,8 +233,8 @@ const css = `
   .sh-suggestions.hidden { display:none; }
   .sh-suggestions::-webkit-scrollbar { display:none; }
   .sh-chip { white-space:nowrap; background:var(--surface2); border:1px solid var(--border);
-    color:rgba(240,240,245,0.75); font-family:'Heebo',sans-serif; font-size:14px; font-weight:500;
-    padding:9px 16px; border-radius:22px; cursor:pointer; transition:all 0.2s; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+    color:var(--text-dim); font-family:'Heebo',sans-serif; font-size:13px; font-weight:500;
+    padding:7px 14px; border-radius:20px; cursor:pointer; transition:all 0.2s; }
   .sh-chip:hover { background:rgba(232,53,122,0.15); border-color:rgba(232,53,122,0.4); color:#ff9ec0; }
   .sh-input-area { padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px)); border-top:1px solid rgba(232,53,122,0.2);
     background:rgba(10,10,15,0.98); flex-shrink:0; box-shadow:0 -8px 24px rgba(0,0,0,0.5); }
@@ -292,44 +283,35 @@ export default function Shemi() {
   const [isTyping, setIsTyping] = useState(false);
   const [msgCount, setMsgCount] = useState(0);
   const historyRef = useRef([]);
-  const [focused, setFocused] = useState(false);
-  const messagesRef = useRef(null);
+  const messagesEndRef = useRef(null);
   const textareaRef = useRef(null);
-  const sendingRef = useRef(false);
 
-  // Resize the textarea in the same frame as the text change (no flicker / no jump)
-  useLayoutEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = '0px';
-    el.style.height = Math.min(Math.max(el.scrollHeight, 44), 120) + 'px';
-  }, [input]);
-
-  // Scroll only the messages box (scrollIntoView also scrolls the whole page, which made the layout jump)
   useEffect(() => {
-    const el = messagesRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  // On mobile inside iframe, dvh can misbehave — use 100% of window.innerHeight once
+  // Set exact height on mount and orientation change only (NOT on keyboard)
   useEffect(() => {
     const root = document.querySelector('.shemi-root');
-    if (!root) return;
-    const isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
-    if (isMobile) {
-      root.style.height = window.innerHeight + 'px';
-      const onOrient = () => setTimeout(() => { root.style.height = window.innerHeight + 'px'; }, 300);
-      window.addEventListener('orientationchange', onOrient);
-      return () => window.removeEventListener('orientationchange', onOrient);
-    }
+    const applySize = () => {
+      if (!root) return;
+      // Use screen height as base — ignores keyboard and browser chrome
+      const h = window.screen.height;
+      const w = window.screen.width;
+      const isLandscape = w > h;
+      root.style.height = (isLandscape ? w : h) + 'px';
+    };
+    applySize();
+    window.addEventListener('orientationchange', () => setTimeout(applySize, 300));
+    return () => window.removeEventListener('orientationchange', applySize);
   }, []);
 
 
   async function send(text) {
     const q = (text || input).trim();
-    if (!q || isTyping || sendingRef.current) return;
-    sendingRef.current = true;
+    if (!q || isTyping) return;
     setInput('');
+    if (textareaRef.current) textareaRef.current.style.height = 'auto';
 
     const newHistory = [...historyRef.current, { role: 'user', content: q }];
     historyRef.current = newHistory;
@@ -337,7 +319,6 @@ export default function Shemi() {
 
     if (msgCount >= MAX_MSGS) {
       setMessages(prev => [...prev, { role: 'alex', text: `הגעת למגבלת ${MAX_MSGS} הודעות. רענן את הדף להמשך.` }]);
-      sendingRef.current = false;
       return;
     }
 
@@ -348,7 +329,7 @@ export default function Shemi() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: newHistory.slice(-10) })
+        body: JSON.stringify({ messages: newHistory.slice(-10), system: SYSTEM })
       });
       const data = await res.json();
       const reply = data.text || 'אירעה שגיאה. נסה שוב.';
@@ -360,7 +341,6 @@ export default function Shemi() {
     }
 
     setIsTyping(false);
-    sendingRef.current = false;
   }
 
   function handleKey(e) {
@@ -371,13 +351,15 @@ export default function Shemi() {
   }
 
   function autoResize(e) {
+    e.target.style.height = 'auto';
+    e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
     setInput(e.target.value);
   }
 
   return (
     <>
       <style>{css}</style>
-      <div className={`shemi-root${focused ? ' kb' : ''}`}>
+      <div className="shemi-root">
         <header className="sh-header">
           <div className="sh-avatar">מ</div>
           <div className="sh-header-info">
@@ -387,7 +369,7 @@ export default function Shemi() {
           <span className="sh-badge">Beta</span>
         </header>
 
-        <div className={`sh-messages${messages.length === 0 ? ' empty' : ''}`} ref={messagesRef}>
+        <div className="sh-messages">
           {messages.length === 0 && (
             <div className="sh-welcome">
               <div className="sh-welcome-av">מ</div>
@@ -419,6 +401,7 @@ export default function Shemi() {
               </div>
             </div>
           )}
+          <div ref={messagesEndRef} />
         </div>
 
         <div className={`sh-suggestions${messages.length > 0 ? " hidden" : ""}`}>
@@ -432,7 +415,7 @@ export default function Shemi() {
             <textarea
               ref={textareaRef}
               className="sh-input"
-              placeholder={messages.length === 0 ? 'שאל אותי כל שאלה...' : ''}
+              placeholder="שאל שאלה עסקית מפורטת ככל הניתן"
               rows={1}
               value={input}
               onChange={autoResize}
@@ -445,10 +428,6 @@ export default function Shemi() {
             />
             <button
               className="sh-send"
-              type="button"
-              aria-label="שלח"
-              onPointerDown={e => e.preventDefault()}
-              onMouseDown={e => e.preventDefault()}
               onClick={() => send()}
               disabled={!input.trim() || isTyping}
             >
